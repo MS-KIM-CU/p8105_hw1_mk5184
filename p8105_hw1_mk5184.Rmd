@@ -1,0 +1,74 @@
+---
+title: "p8105_hw1_mk5184"
+author: "Minseo Brenda Kim"
+date: "2025-09-20"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Problem 1
+
+## Load necessary libraries
+
+```{r}
+library(tidyverse)
+library(moderndive)
+```
+
+## Load data & description of the dataset
+
+```{r}
+data("early_january_weather")
+```
+
+The `early_january_weather` dataset from the `moderndive` package includes variables sucha as `origin` (weather station), `year`, `month`, `day`, `hour`, `temp` (temperature in F), `dewp` (dewpoint in F), `humid` (relative humidity as %), `wind_dir` (wind direction in degrees), `wind_speed` (mph), `wind_gust` (mph), `precip` (precipitation in inches), `pressure` (sea level pressure in millibars), `visib` (visibility in miles), and `time_hour` (date and hour).
+
+The dataset has `r nrow(early_january_weather)` rows (one per hour) and `r ncol(early_january_weather)` columns. The mean temperature is `r round(mean(early_january_weather$temp), 2)` degrees Fahrenheit.
+
+## Scatterplot of `temp` (y) vs `time_hour` (x)
+
+```{r}
+ggplot(early_january_weather, aes(x = time_hour, y = temp, color = humid)) +
+ geom_point() +
+ labs(title = "Temperature vs. Time Hour",
+      x = "Time Hour",
+      y = "Temperature (F)",
+      color = "Humidity (%)") +
+ theme_minimal()
+
+ggsave("problem1_ggsave.png")
+```
+
+# Problem 2
+
+## Create a data frame
+
+```{r}
+df2 <- tibble(
+  rand_sample = rnorm(10),
+  logical_vec = rand_sample > 0,
+  char_vec = letters[1:10],
+  factor_vec = factor(rep(c("low", "med", "high"), length.out = 10), levels = c("low", "med", "high"))
+)
+
+head(df2)
+```
+
+## Take the mean of each variable in the dataframe
+
+-   Mean of `rand_sample`: `r mean(pull(df2, rand_sample))`
+-   Mean of `logical_vec`: `r mean(pull(df2, logical_vec))`
+-   Mean of `char_vec`: `r mean(pull(df2, char_vec))`
+-   Mean of `factor_vec`: `r mean(pull(df2, factor_vec))`
+
+``` {r}
+as.numeric(df2$logical_vec)
+as.numeric(df2$char_vec)
+as.numeric(df2$factor_vec)
+```
+
+By writing a code chunk that applies the `as.numeric` function to the logical, character, and factor variables, it converts `TRUE` to 1 and `FALSE` to 0 in logical vector, which is why the mean works since it is averaging 0s and 1s; it returns `NA` to the character vector, since the characters cannot be coerced to numbers; it converts to integers in factor variables that 1 for the first, 2 for the second, etc., since factors stores the categorical values as integers.
+This helps explain what happens when I try to take the mean because `as.numeric` function shows why direct means don't work but coercion enables numeric operations.
